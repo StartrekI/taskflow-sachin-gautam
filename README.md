@@ -88,8 +88,8 @@ taskflow/
 You need Docker. Nothing else.
 
 ```bash
-git clone <your-repo-url>
-cd taskflow
+git clone https://github.com/StartrekI/taskflow-sachin-gautam
+cd taskflow-sachin-gautam
 cp .env.example .env
 docker compose up --build
 ```
