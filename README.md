@@ -96,7 +96,7 @@ docker compose up --build
 
 First build takes around 90 seconds. After that it's instant.
 
-> The compose file has sensible defaults for everything including `JWT_SECRET`, so technically you can skip the `.env` copy on first run. But copying it is cleaner and lets you change Postgres creds or ports.
+> The `cp .env.example .env` step is required — `JWT_SECRET` has no fallback, so Docker will refuse to start without it. Everything else (Postgres creds, ports) has sensible defaults you can tweak in `.env`.
 
 ### Where things are served
 

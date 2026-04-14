@@ -24,7 +24,7 @@ services:
       NODE_ENV: production
       PORT: 4000
       DATABASE_URL: postgres://${POSTGRES_USER:-taskflow}:${POSTGRES_PASSWORD:-taskflow}@db:5432/${POSTGRES_DB:-taskflow}
-      JWT_SECRET: ${JWT_SECRET:-dev-only-secret-override-this-in-production-min-32chars}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set — copy .env.example to .env first}
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:3000}
       SEED_ON_START: "true"
     ports:
