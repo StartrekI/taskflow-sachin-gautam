@@ -1,0 +1,210 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* -------------------------------------------------------------
+   Theme tokens. `fg` is the contrast color — in dark mode it's
+   white, in light mode it's near-black. This lets utility classes
+   like `bg-fg/5` and `text-fg/50` work identically in both themes.
+   ------------------------------------------------------------- */
+
+:root,
+:root.light {
+  color-scheme: light;
+  --color-bg: 248 250 252;        /* slate-50 */
+  --color-bg-soft: 241 245 249;   /* slate-100 */
+  --color-bg-card: 255 255 255;   /* white */
+  --color-fg: 15 23 42;           /* slate-900 */
+}
+
+:root.dark {
+  color-scheme: dark;
+  --color-bg: 7 7 17;             /* near black */
+  --color-bg-soft: 15 15 28;
+  --color-bg-card: 18 18 31;
+  --color-fg: 255 255 255;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply bg-bg text-fg font-sans antialiased;
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  transition: background-color 300ms ease, color 300ms ease;
+}
+
+/* Muted text in light mode reads too faded at the opacities that work in
+   dark mode. Bump the effective opacity for the common muted classes only
+   while light mode is active. */
+:root.light .text-fg\/25  { color: rgb(var(--color-fg) / 0.55); }
+:root.light .text-fg\/30  { color: rgb(var(--color-fg) / 0.60); }
+:root.light .text-fg\/35  { color: rgb(var(--color-fg) / 0.64); }
+:root.light .text-fg\/40  { color: rgb(var(--color-fg) / 0.68); }
+:root.light .text-fg\/45  { color: rgb(var(--color-fg) / 0.72); }
+:root.light .text-fg\/50  { color: rgb(var(--color-fg) / 0.76); }
+:root.light .text-fg\/55  { color: rgb(var(--color-fg) / 0.80); }
+:root.light .text-fg\/60  { color: rgb(var(--color-fg) / 0.82); }
+:root.light .text-fg\/65  { color: rgb(var(--color-fg) / 0.85); }
+:root.light .text-fg\/70  { color: rgb(var(--color-fg) / 0.88); }
+
+:root.light .placeholder-fg\/30::placeholder { color: rgb(var(--color-fg) / 0.55); }
+:root.light .placeholder-fg\/40::placeholder { color: rgb(var(--color-fg) / 0.65); }
+
+/* Reserve space for the mobile bottom tab bar so page content isn't hidden. */
+@media (max-width: 767px) {
+  main {
+    padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+  }
+}
+
+/* Slim scrollbar for kanban columns — visible only on hover. */
+.kanban-scroll::-webkit-scrollbar { width: 6px; }
+.kanban-scroll::-webkit-scrollbar-track { background: transparent; }
+.kanban-scroll::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 6px;
+  transition: background 200ms ease;
+}
+.kanban-scroll:hover::-webkit-scrollbar-thumb {
+  background: rgb(var(--color-fg) / 0.12);
+}
+.kanban-scroll:hover::-webkit-scrollbar-thumb:hover {
+  background: rgb(var(--color-fg) / 0.25);
+}
+
+/* Theme-aware mesh gradients on the body background */
+:root.dark body {
+  background:
+    radial-gradient(ellipse 80% 60% at 20% 0%, rgba(167, 139, 250, 0.15), transparent 60%),
+    radial-gradient(ellipse 70% 60% at 85% 100%, rgba(244, 114, 182, 0.1), transparent 60%),
+    radial-gradient(ellipse 60% 50% at 50% 50%, rgba(34, 211, 238, 0.05), transparent 60%),
+    rgb(7 7 17);
+  background-attachment: fixed;
+}
+
+:root.light body {
+  background:
+    radial-gradient(ellipse 80% 60% at 20% 0%, rgba(167, 139, 250, 0.18), transparent 60%),
+    radial-gradient(ellipse 70% 60% at 85% 100%, rgba(244, 114, 182, 0.14), transparent 60%),
+    radial-gradient(ellipse 60% 50% at 50% 50%, rgba(34, 211, 238, 0.08), transparent 60%),
+    rgb(248 250 252);
+  background-attachment: fixed;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background: rgba(167, 139, 250, 0.3);
+  color: rgb(var(--color-fg));
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgb(var(--color-fg) / 0.08);
+  border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgb(var(--color-fg) / 0.18);
+}
+
+@layer components {
+  /* Theme-aware surfaces. In dark mode the tint is `fg` (white) at low alpha
+     so the backdrop shows through as a frosted overlay. In light mode that
+     same recipe is a dark overlay on white, which reads as muddy — so we
+     switch to an actual card white with a faint border. */
+  .glass {
+    @apply backdrop-blur-xl border border-fg/10;
+    @apply bg-white/70 dark:bg-fg/[0.035] dark:border-fg/[0.08];
+  }
+  .glass-strong {
+    @apply backdrop-blur-2xl border border-fg/10;
+    @apply bg-bg-card dark:bg-fg/[0.06];
+  }
+  .glass-hover {
+    @apply transition-all duration-200;
+    @apply hover:bg-white/90 hover:border-fg/20;
+    @apply dark:hover:bg-fg/[0.06] dark:hover:border-fg/[0.14];
+  }
+
+  .btn-primary {
+    @apply relative inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl
+           font-medium text-sm text-white
+           bg-gradient-to-r from-violet-500 via-fuchsia-500 to-pink-500
+           shadow-lg shadow-violet-500/25
+           hover:shadow-violet-500/40 hover:brightness-110
+           active:brightness-95 active:scale-[0.98]
+           transition-all duration-200
+           disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:brightness-100;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl
+           font-medium text-sm text-fg
+           bg-fg/[0.05] border border-fg/10
+           hover:bg-fg/[0.08] hover:border-fg/[0.18]
+           active:scale-[0.98]
+           transition-all duration-200
+           disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl
+           text-sm text-fg/60 hover:text-fg
+           hover:bg-fg/5 active:scale-[0.98]
+           transition-all duration-200;
+  }
+
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl
+           text-sm text-red-600 dark:text-red-300
+           bg-red-500/10 border border-red-500/25
+           hover:bg-red-500/15 hover:border-red-500/40
+           transition-all duration-200;
+  }
+
+  .input {
+    @apply w-full px-4 py-3 rounded-xl
+           bg-fg/[0.035] border border-fg/[0.08]
+           text-fg placeholder-fg/30
+           focus:outline-none focus:border-violet-400/60 focus:bg-fg/[0.06]
+           focus:ring-2 focus:ring-violet-400/15
+           transition-all duration-200;
+  }
+
+  .input-sm {
+    @apply w-full px-3 py-2 rounded-lg text-sm
+           bg-fg/[0.035] border border-fg/[0.08]
+           text-fg placeholder-fg/30
+           focus:outline-none focus:border-violet-400/60 focus:bg-fg/[0.06]
+           transition-all duration-200;
+  }
+
+  .label {
+    @apply text-[11px] font-semibold uppercase tracking-[0.08em] text-fg/50 mb-2 block;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium;
+  }
+
+  .gradient-text {
+    @apply bg-gradient-to-r from-violet-500 via-fuchsia-500 to-pink-500 bg-clip-text text-transparent
+           dark:from-violet-400 dark:via-fuchsia-400 dark:to-pink-400;
+  }
+
+  .divider {
+    @apply h-px bg-gradient-to-r from-transparent via-fg/10 to-transparent;
+  }
+}
