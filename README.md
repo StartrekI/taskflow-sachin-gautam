@@ -6,7 +6,7 @@ A task manager built for the engineering take-home. Projects, kanban, real-time 
 
 ## 1. Overview
 
-You log in, create projects, add tasks, and drag them across `to do · in progress · done`. Changes are live — if someone else is in the same project, they see your edits without refreshing. There's a comments thread per task with @mentions, a notifications bell, a Today dashboard that buckets your work by urgency, a month + timeline calendar, and a ⌘K command palette for jumping around fast.
+You log in, create projects, add tasks, and drag them across `to do · in progress · done`. Changes are live — if someone else is in the same project, they see your edits without refreshing. There's a comments thread per task with @mentions, a notifications bell, a Today dashboard that buckets your work by urgency, a month + timeline calendar, search bar to search fast 
 
 ### Tech stack
 
@@ -249,7 +249,7 @@ Honest list, roughly ordered by how much it would bother me to leave it out.
 
 ### Security
 
-- Move the JWT into an HttpOnly cookie and add CSRF. Drop the `?token=` SSE fallback. localStorage + XSS is the weakest link right now.
+
 - Refresh tokens (short access + rotating refresh). Smaller blast radius if an access token leaks.
 - Rate limit `/auth/*` and comment posts. Basic abuse protection.
 
@@ -257,34 +257,23 @@ Honest list, roughly ordered by how much it would bother me to leave it out.
 
 - Replace the in-memory event bus with Redis pub/sub or Postgres `LISTEN/NOTIFY`. Today a scaled-out deployment silently loses SSE for half the users.
 - Request IDs through every log line. pino supports it, cheap to add, pays off on the first cross-service call.
-- GitHub Actions CI — lint, type-check, integration tests, build images.
 
 ### Data model
 
 - `projects.updated_at` with a trigger. Feeds the active/stale classification directly instead of going via task activity.
 - Append-only `task_events` table. Real audit of status / assignee / priority changes. Unlocks burndowns.
-- Soft-delete on tasks and projects so undo is possible.
-- Workspaces above projects. Right now every user sees every other user.
 
 ### Backend
 
-- Email digests via nodemailer + cron at 7am. The notification table and dispatcher already exist — just missing templates.
+
 - Browser push (service worker + VAPID). Same pipeline, different transport.
 - Per-event notification preferences. Mute channels per type once email and push exist.
-- OpenAPI generated from Zod via `zod-to-openapi`. Would stop this README's API table from being hand-maintained.
+
 
 ### Frontend
 
-- Vitest + React Testing Library for `AuthContext`, `useProjectEvents`, `TaskModal`, `Comments`. Backend has integration tests, frontend has none.
-- One Playwright smoke test in CI — log in, create a task, drag to done. Catches cross-stack regressions.
-- Accessibility pass with axe. Gradient-hero contrast is borderline. Modals need a proper focus trap.
+
 - Mobile has a bottom tab bar and a vertical timeline view but kanban is still vertical stack — swipe between columns would feel right.
 
-### Product
-
-- Subtasks / checklists. Real tasks decompose.
-- Task dependencies (`blocks` / `blocked by`) with a warning before marking done if blockers are open.
-- Recurring tasks. Small scheduler on top of the existing due-date sweeper.
-- Saved views as named tabs ("My work", "Overdue", "Live now") — the URL filter shape already supports this.
 
 ---
